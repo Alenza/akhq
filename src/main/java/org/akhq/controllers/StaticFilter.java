@@ -27,6 +27,11 @@ public class StaticFilter implements HttpServerFilter {
     @Value("${micronaut.server.context-path}")
     protected String basePath;
 
+    // Avlino backport of akhq.html-head from AKHQ 0.25 (DEVOPS-8195): extra tags appended to <head>, e.g. a prod background.
+    @Nullable
+    @Value("${akhq.html-head}")
+    protected String htmlHead;
+
     @SuppressWarnings("deprecation")
     @Override
     public Publisher<MutableHttpResponse<?>> doFilter(HttpRequest<?> request, ServerFilterChain chain) {
@@ -70,6 +75,9 @@ public class StaticFilter implements HttpServerFilter {
 
         line = line.replace("./ui", (basePath == null ? "" : basePath) + "/ui");
 
+        if (htmlHead != null && !htmlHead.isEmpty()) {
+            line = line.replace("</head>", htmlHead + "</head>");
+        }
 
         return line;
     }
